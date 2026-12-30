@@ -1,110 +1,67 @@
-import { useContext, useState } from "react";
-import Navbar from "../components/Navbar";
-import { useNavigate } from "react-router-dom";
-import { fetchWithAuth } from "../utilities/fetchWithAuth.js";
-import { AuthContext } from "../contexts/AuthContext.jsx";
-import Dual_Ring from "../../public/Dual_Ring.svg";
-export default function Login() {
-    const { setIsLoggedIn } = useContext(AuthContext);
-    const navigate = useNavigate();
-    const initialUserValues = {
-        email: "",
-        password: "",
-    };
-    const [user, setUser] = useState(initialUserValues);
+import { useLocation } from "react-router-dom";
+import AuthForm from "../components/auth/AuthForm.jsx";
+import AuthLayout from "../components/auth/AuthLayout.jsx";
+import AuthLink from "../components/auth/AuthLink.jsx";
+import GuestOnly from "../components/auth/GuestOnly.jsx";
+import PasswordField from "../components/auth/PasswordField.jsx";
+import { checkEmail } from "../components/auth/validation.js";
+import { toast } from "../components/rareui/toast.tsx";
+import Alert from "../components/ui/Alert.jsx";
+import TextField from "../components/ui/TextField.jsx";
+import { useAuth } from "../hooks/useAuth.js";
+import { useForm } from "../hooks/useForm.js";
+import { usePageTitle } from "../hooks/usePageTitle.js";
+import { logIn } from "../lib/api.js";
 
-    const userChangeListener = (e) => {
-        let name = e.target.name;
-        let value = e.target.value;
-        setUser({
-            ...user,
-            [name]: value,
-        });
-    };
+const EMPTY_FORM = { email: "", password: "" };
 
-    const handleLogin = (e) => {
-        e.preventDefault();
+const validate = ({ email, password }) => ({
+    email: checkEmail(email),
+    password: !password && "Enter your password.",
+});
 
-        const showLoadingSVG = document.getElementById("loadingsvg");
-        showLoadingSVG.setAttribute("src", Dual_Ring);
-        showLoadingSVG.style.display="inline";
+function LoginForm() {
+    const { markLoggedIn } = useAuth();
+    const { fieldProps, formError, isSubmitting, handleSubmit } = useForm({
+        initialValues: EMPTY_FORM,
+        validate,
+        submit: async ({ email, password }) => {
+            await logIn({ email: email.trim(), password });
+            // GuestOnly takes it from here and sends them back to the page they came from.
+            markLoggedIn();
+            toast.success("You're logged in");
+        },
+    });
 
-        const userObject = {
-            email: e.target[0].value,
-            password: e.target[1].value,
-        };
-
-        console.log(userObject);
-
-        fetchWithAuth(`/api/user/login`, {
-            method: "POST",
-            body: JSON.stringify(userObject),
-            headers: {
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-            },
-        })
-            .then((res) => res.json().then((data) => ({ status: res.status, data })))
-            .then(({ status, data }) => {
-                if (status === 200) {
-                    alert(data.message);
-                    setIsLoggedIn(true);
-                    showLoadingSVG.style.display="none";
-                    navigate("/");
-                } else {
-                    alert(data.message);
-                }
-            });
-    };
     return (
-        <div className="overflow-y-scroll h-[100vh]" >
-           
-            <Navbar />
-            <div className="signupandlogin">
-                <div className="flex items-center justify-center" >
-                    <form
-                        onSubmit={handleLogin}
-                        className="w-[100%] md:w-[420px] h-[400px] lg:h-[440px] max-h-[420px]  backdrop-blur-dk rounded-2xl p-8 container-bordershadow">
-                        <h3 className="text-3xl font-medium text-center">Login</h3>
+        <AuthForm
+            onSubmit={handleSubmit}
+            error={formError}
+            isBusy={isSubmitting}
+            busyLabel="Logging in…"
+            submitLabel="Log in">
+            <TextField label="Email" type="email" autoComplete="username" aria-required {...fieldProps("email")} />
+            <PasswordField autoComplete="current-password" {...fieldProps("password")} />
+        </AuthForm>
+    );
+}
 
-                        <label htmlFor="email" className="block mt-4 text-lg font-medium">
-                            Email
-                        </label>
-                        <input
-                            type="email"
-                            style={{ backgroundColor: "lightcyan", color: "black" }}
-                            id="email"
-                            placeholder="Enter Email"
-                            name="email"
-                            value={user.email}
-                            onChange={userChangeListener}
-                            className="w-[100%] h-12 mt-2 rounded-md px-3 focus:outline-none"
-                        />
+export default function Login() {
+    usePageTitle("Log in");
+    const { state } = useLocation();
 
-                        <label htmlFor="password" className="block mt-8 text-lg font-medium">
-                            {" "}
-                            Password
-                        </label>
-                        <input
-                            type="password"
-                            name="password"
-                            id="password"
-                            style={{ backgroundColor: "lightcyan", color: "black" }}
-                            placeholder="Enter Password"
-                            value={user.password}
-                            onChange={userChangeListener}
-                            className="w-full h-12 mt-2 rounded-md px-3 focus:outline-none"
-                        />
-
-                        <button type="submit" className="flex align-center justify-center container-bordershadow w-full mt-8 py-3 rounded-md font-semibold">
-                            
-                            Submit 
-                            <img id="loadingsvg" style={{display:"none"}}  alt="" width={25} height={25}/>
-                        </button>
-                    </form>
-                </div>
-
-            </div>
-        </div>
+    return (
+        <GuestOnly>
+            <AuthLayout title="Log in">
+                {state?.notice && <Alert className="mt-6">{state.notice}</Alert>}
+                <LoginForm />
+                <p className="mt-6">
+                    New here?{" "}
+                    <AuthLink to="/signup" state={{ from: state?.from }}>
+                        Sign up
+                    </AuthLink>
+                </p>
+            </AuthLayout>
+        </GuestOnly>
     );
 }

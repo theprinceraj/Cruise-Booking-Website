@@ -1,18 +1,17 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig, loadEnv } from "vite";
+import react from "@vitejs/plugin-react";
 
 // https://vitejs.dev/config/
-export default defineConfig({
-  plugins: [react()],
-  css: {
-    preprocessorOptions: {
-      css: {
-        // Add global CSS files here, these will be prepended to all components
-        additionalData: `
-          @import "./src/styles/Fix_Style.css";
-          @import "./src/styles/React_Calendar_Style.css";
-        `
-      }
-    }
-  }
-})
+export default defineConfig(({ mode }) => {
+    const { VITE_BACKEND_BASE_URL } = loadEnv(mode, ".");
+
+    return {
+        plugins: [react()],
+        server: {
+            // Same-origin API calls in development, as in production.
+            proxy: {
+                "/api": { target: VITE_BACKEND_BASE_URL || "http://localhost:3000", changeOrigin: true },
+            },
+        },
+    };
+});

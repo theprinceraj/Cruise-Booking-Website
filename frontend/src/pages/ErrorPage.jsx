@@ -1,37 +1,37 @@
-import Navbar from "../components/Navbar";
-import { Link } from "react-router-dom";
-import { useState } from "react";
+import GravityLetters from "../components/rareui/gravity-letters.tsx";
+import Button from "../components/ui/Button.jsx";
+import { usePageTitle } from "../hooks/usePageTitle.js";
+
+const FALLING_DIGITS = ["4", "0", "4"];
+
 export default function ErrorPage() {
-    const [isHovered, setIsHovered] = useState(false);
-    const handleMouseEnter = () => setIsHovered(true);
-    const handleMouseLeave = () => setIsHovered(false);
+    usePageTitle("Page not found");
 
     return (
-        <>
-            <Navbar />
-            <div className="relative h-[89vh] w-100 flex flex-col items-center justify-center">
-                <h1 className="text-4xl text-white font-bold text-red-500 mb-4" style={{ color: "white" }}>
-                    404 - Page Not Found
-                </h1>
-                <p className="text-lg mb-4 text-white" style={{ color: "white" }}>
-                    Sorry, the page you are looking for does not exist.
+        <section className="mx-auto grid max-w-page gap-8 px-4 py-12 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:py-20">
+            <div className="self-center">
+                <h1 className="signboard text-5xl sm:text-6xl">Page not found</h1>
+                <p className="mt-4 max-w-[45ch] text-xl text-ink-soft">
+                    Check the web address for typos. If you followed a link, the page may have moved.
                 </p>
-                <button
-                // bg-cyan-500 shadow-lg shadow-cyan-500/50 is removed from className
-                    className="border-solid border-2 rounded-3xl mx-2 mt-2 p-2 font-bold text-2xl "
-                    style={{
-                        // borderColor: "white",
-                        // color: "yellow",
-                        // backgroundColor: "rgba(0, 0, 0, 0.3)",
-                        borderColor: "cyan",
-                        color: isHovered ? "white" : "yellow",
-                        backgroundColor: isHovered ? "rgb(0, 202, 180, 0.9)" : "rgba(0, 0, 0, 0.1)",
-                    }}
-                    onMouseEnter={handleMouseEnter}
-                    onMouseLeave={handleMouseLeave}>
-                    <Link to="/">Go Back to Home</Link>
-                </button>
+                <div className="mt-8 flex flex-wrap gap-3">
+                    <Button to="/">Go to the homepage</Button>
+                    <Button to="/profile" variant="outline">
+                        My bookings
+                    </Button>
+                </div>
             </div>
-        </>
+            {/* A small toy for the lost: purely decorative, so it is hidden from assistive tech. */}
+            <GravityLetters
+                aria-hidden="true"
+                items={FALLING_DIGITS}
+                size={64}
+                color="#f7b93e"
+                maxGlyphs={60}
+                deviceTilt={false}
+                className="grid h-72 cursor-pointer place-items-center rounded-3xl bg-night text-white shadow-lift lg:h-[26rem]">
+                <p className="pointer-events-none text-mist-line">Tap to throw a 404 overboard</p>
+            </GravityLetters>
+        </section>
     );
 }

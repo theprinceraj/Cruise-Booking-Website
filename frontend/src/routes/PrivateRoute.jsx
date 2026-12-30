@@ -1,19 +1,15 @@
-import { useContext, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { AuthContext } from "../contexts/AuthContext.jsx";
+import { Navigate, useLocation } from "react-router-dom";
+import PageLoader from "../components/ui/PageLoader.jsx";
+import { useAuth } from "../hooks/useAuth.js";
 
-const PrivateRoute = ({ children }) => {
-    const navigate = useNavigate();
-    const { isLoggedIn } = useContext(AuthContext);
+/** Sends logged-out visitors to log in, then back to the page they asked for. */
+export default function PrivateRoute({ children }) {
+    const { isChecking, isLoggedIn } = useAuth();
+    const location = useLocation();
 
-    useEffect(() => {
-        if (!isLoggedIn) {
-            alert("You must be logged in to view this page");
-            navigate("/login");
-        }
-    }, [isLoggedIn, navigate]);
-
-    return isLoggedIn ? children : null;
-};
-
-export default PrivateRoute;
+    if (isChecking) return <PageLoader label="Checking your login" />;
+    if (!isLoggedIn) {
+        return <Navigate to="/login" replace state={{ from: location.pathname, notice: "Log in to see this page." }} />;
+    }
+    return children;
+}

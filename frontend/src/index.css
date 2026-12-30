@@ -2,261 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    color: white;
-}
-*::selection {
-    background-color: rgb(34, 222, 222);
-    color: whitesmoke;
-}
-html,
-body {
-    height: 100%;
-    width: 100%;
-    overflow-x: hidden;
-}
+@layer base {
+    html {
+        @apply bg-mist;
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
 
-.main-overlay {
-    width: 100vw;
-    height: 100vh;
-    background: url("/home-bg.webp") center center;
-    background-repeat: no-repeat;
-    background-size: cover;
-    position: absolute;
-    left: 0;
-    top: 0;
-    z-index: 0;
-    filter: brightness(50%);
-}
+    body {
+        @apply min-h-screen font-sans text-[1.0625rem] leading-normal text-ink antialiased;
+    }
 
-.backdrop-blur-dk {
-    backdrop-filter: blur(30px);
-}
+    :focus-visible {
+        @apply outline outline-[3px] outline-offset-2 outline-maroon;
+    }
 
-.container {
-    backdrop-filter: blur(30px);
-}
+    .on-night :focus-visible {
+        @apply outline-lamp;
+    }
 
-.second-container {
-    backdrop-filter: blur(20px);
-    border-radius: 10px;
-    box-shadow: 5px 5px 10px black;
-    width: 50%;
-    height: auto;
-    border: 2px solid rgb(0, 202, 179);
-}
+    ::selection {
+        @apply bg-lamp text-night;
+    }
 
-
-
-.container-bordershadow {
-    border: 2px solid rgb(0, 202, 179);
-    border-radius: 10px;
-    box-shadow: 10px 10px 10px black;
-}
-.container-borderbottom {
-    border-color: rgb(0, 103, 91);
-    border-style: solid;
-    border-width: 1px;
-    border-bottom-left-radius: 10px;
-    border-bottom-right-radius: 10px;
-
-}
-
-.dateselection{
-    color: rgb(0, 255, 255);
-    font-size: larger;
-    font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;
-}
-
-
-.userdata{
-    display: flex;
-    align-items: center;
-    justify-content: space-around;
-}
-
-.userdata:hover{
-    background-color: rgb(0, 52, 49);
-}
-
-.userdatas{
-    height: 80%;
-    overflow-y: scroll;
-}
-
-.userdatas::-webkit-scrollbar{
-    width: 5px;
-}
-.userdatas::-webkit-scrollbar-track{
-  background-color: transparent;
-}
-.userdatas::-webkit-scrollbar-thumb{
-  background-image: linear-gradient(100deg, rgb(0, 255, 229),rgb(0, 98, 91));
-}
-.userdatas::-webkit-scrollbar-track-piece{
-  background-color: transparent;
-} 
-
-.userdatas::-webkit-scrollbar:horizontal{
-    visibility: hidden;
-  }
-
-.table-column{
-    border: 2px solid rgb(0, 202, 179);
-    height: 8%;
-}
-
-.table-column div{
-    color: rgb(0, 255, 157);
-}
-
-.logoutbtn{
-    color: rgb(0, 255, 255);
-    font-weight: bold;
-}
-
-.logoutbtn:hover{
-    background-color: rgba(0, 81, 84, 0.657);
-    box-shadow: 5px 5px 5px black;
-}
-
-.menuUL{
-    list-style: none;
-    display: flex;
-    padding: 0%;
-    flex-direction: column;
-    margin: 0%;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-content: center;
-    align-items: center;
-    height: 30%;
-   
-}
-
-.profilemobileviewside{
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 10%;
-    width: 100%;
-}
-
-.menus{
-    height: 100vh;
-    width: 0;
-    position: fixed;
-    z-index: 1;
-    top: 0;
-    right: 0;
-    background-image: linear-gradient(180deg, rgb(0, 157, 136), black);
-    overflow-x: hidden;
-    transition: 0.5s;
-    padding-top: 100px;
-  }
-  
-  .menuopener{
-    cursor: pointer;
-  }
-  
-  .menus .closebtn {
-    position: absolute;
-      top: 0;
-      right: 0;
-      font-size: 36px;
-  }
-  
-  .closebtn{
-    margin: 15px;
-    cursor: pointer;
-  }
-
-  .listfont{
-    font-size: 20px;
-    font-weight: 700;
-  }
-
-.foodsection{
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    margin-top: 15px;
-
-}
-
-
-@media (max-width: 800px) {
-    .second-container{
-        width: 100%;
-        border-radius: 0;
-        backdrop-filter: blur(30px);
-        box-shadow: 2px 2px 10px black ;
-        
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        ::before,
+        ::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            scroll-behavior: auto !important;
+            transition-duration: 0.01ms !important;
+        }
     }
 }
 
-@media (max-width: 1080px) {
-    .homecontainer{
-        margin-top: calc(4rem + 2rem);
-        width: 100%;
-
-    }
-    
-}
-
-@media (max-width:700px){
-    .insidehomecontainer{
-        margin-top: calc(4rem + 16rem);
-        width: 100%;
+@layer components {
+    /* Wide, heavy signboard lettering. Uses the width axis of Anek Bangla. */
+    .signboard {
+        font-stretch: 118%;
+        @apply text-balance font-extrabold leading-[1.02];
     }
 }
 
-@media (max-width:768px) {
-    .navbarlist{
-        display: none;
-    }
-    .hamburgernavbarlist{
-        display: flex;
-    }
-    .profileviewside{
-        display: none;
-    }
-    .orderlistside{
-        width: 100%;
-    }
-    .orderlistside div{
-        font-size:small;
-    }
-    .profilemobileviewside{
-        display: flex;
-    }
-    .userdatas{
-        height: 70%;
-    }
-    
-}
-@media (min-width:769px) {
-    .navbarlist{
-        display: flex;
+@layer components {
+    /* Boarding ticket: two pieces with punched corners where they meet. Stacked on phones, side by side from 640px. */
+    .ticket-main,
+    .ticket-stub {
+        --punch: 0.75rem;
+        --cut: transparent 97%, #000;
+        mask-repeat: no-repeat;
     }
 
-    .hamburgernavbarlist{
-        display: none;
-    }
-    .profilemobileviewside{
-        display: none;
+    .ticket-main {
+        mask-image: radial-gradient(circle var(--punch) at 0 100%, var(--cut)),
+            radial-gradient(circle var(--punch) at 100% 100%, var(--cut));
+        mask-position: left, right;
+        mask-size: 51% 100%;
     }
 
-    
-}
+    .ticket-stub {
+        mask-image: radial-gradient(circle var(--punch) at 0 0, var(--cut)),
+            radial-gradient(circle var(--punch) at 100% 0, var(--cut));
+        mask-position: left, right;
+        mask-size: 51% 100%;
+    }
 
-@media (max-width:1024px) {
-    .profile{
-        width: 90%;
+    @media (min-width: 640px) {
+        .ticket-main {
+            mask-image: radial-gradient(circle var(--punch) at 100% 0, var(--cut)),
+                radial-gradient(circle var(--punch) at 100% 100%, var(--cut));
+            mask-position: top, bottom;
+            mask-size: 100% 51%;
+        }
+
+        .ticket-stub {
+            mask-image: radial-gradient(circle var(--punch) at 0 0, var(--cut)),
+                radial-gradient(circle var(--punch) at 0 100%, var(--cut));
+            mask-position: top, bottom;
+            mask-size: 100% 51%;
+        }
     }
 }
-

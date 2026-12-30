@@ -1,98 +1,118 @@
-import { useNavigate, useParams } from "react-router-dom";
-import Navbar from "../components/Navbar";
-import { useState } from "react";
-import { fetchWithAuth } from "../utilities/fetchWithAuth";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import AuthForm from "../components/auth/AuthForm.jsx";
+import AuthLayout from "../components/auth/AuthLayout.jsx";
+import AuthLink from "../components/auth/AuthLink.jsx";
+import CodeField from "../components/auth/CodeField.jsx";
+import { useAuth } from "../hooks/useAuth.js";
+import { useForm } from "../hooks/useForm.js";
+import { usePageTitle } from "../hooks/usePageTitle.js";
+import { verifyEmail } from "../lib/api.js";
+
+const EMPTY_FORM = { code: "" };
+const CODE_LENGTH = 6;
+// Long enough to see the slots turn green.
+const SUCCESS_PAUSE_MS = 1000;
+const ALREADY_VERIFIED = "User email already verified";
+
+const SERVER_ERRORS = {
+    "Invalid verification code": { code: "That code is incorrect. Check the email and enter it again." },
+    "Verification code expired": {
+        form: "That code has expired, and we can't send a new one. Sign up again with a different username, email and phone number.",
+    },
+    "User id is invalid": {
+        form: "We couldn't find a signup waiting to be verified here. Check that the web address is complete.",
+    },
+};
+
+const describeError = ({ message }) => SERVER_ERRORS[message] ?? { form: message };
+
+const validate = ({ code }) => ({
+    code: code.length !== CODE_LENGTH && "Enter all 6 digits of the code from the email.",
+});
+
+const submitCode = async (userId, code) => {
+    try {
+        await verifyEmail(userId, Number(code));
+        return "Email verified. Log in to continue.";
+    } catch (error) {
+        if (error.message === ALREADY_VERIFIED) return "Your email is already verified. Log in to continue.";
+        throw error;
+    }
+};
+
+function VerifyForm({ from }) {
+    const { userId } = useParams();
+    const navigate = useNavigate();
+    const { markLoggedOut } = useAuth();
+    const [loginNotice, setLoginNotice] = useState(null);
+    const hasAutoSubmitted = useRef(false);
+
+    const { fieldProps, formError, isSubmitting, clearCount, handleSubmit, submitValues } = useForm({
+        initialValues: EMPTY_FORM,
+        validate,
+        submit: ({ code }) => submitCode(userId.trim(), code),
+        onSuccess: setLoginNotice,
+        describeError,
+        clearRejected: true,
+    });
+
+    useEffect(() => {
+        if (!loginNotice) return undefined;
+        const timer = setTimeout(() => {
+            // After a refresh the partial signup session looks like a login, which would skip the login page.
+            markLoggedOut();
+            navigate("/login", { replace: true, state: { from, notice: loginNotice } });
+        }, SUCCESS_PAUSE_MS);
+        return () => clearTimeout(timer);
+    }, [loginNotice, from, markLoggedOut, navigate]);
+
+    // Only the first full code sends itself; after a mistake, people decide when to try again.
+    const handleComplete = (code) => {
+        if (hasAutoSubmitted.current) return;
+        hasAutoSubmitted.current = true;
+        submitValues({ code });
+    };
+
+    return (
+        <AuthForm
+            onSubmit={handleSubmit}
+            error={formError}
+            isBusy={isSubmitting || Boolean(loginNotice)}
+            busyLabel="Verifying…"
+            submitLabel="Verify email">
+            <CodeField
+                key={clearCount}
+                label="6-digit code"
+                isAccepted={Boolean(loginNotice)}
+                onComplete={handleComplete}
+                {...fieldProps("code")}
+            />
+        </AuthForm>
+    );
+}
 
 export default function VerifyEmail() {
-    const [errorMsg, setErrorMsg] = useState(null);
-    const [codeExpiredOrIncorrect, setcodeExpiredOrIncorrect] = useState(false);
-    const navigate = useNavigate();
-    const { userId } = useParams();
-    const _userId = userId.trim();
-    const handleFormSubmit = (e) => {
-        e.preventDefault();
-        const inputVerificationCode = parseInt(e.target.verificationCode?.value);
-        fetchWithAuth(`/api/user/verify/${_userId}`, {
-            method: "POST",
-            body: JSON.stringify({
-                oneTimeVerificationCode: inputVerificationCode,
-            }),
-            headers: {
-                Accept: "application/json",
-                "Content-Type": "application/json",
-            },
-        })
-            .then((res) => res.json().then((data) => ({ status: res.status, data })))
-            .then(({ status, data }) => {
-                if (status === 200) {
-                    alert(data.message);
-                    navigate("/login");
-                } else {
-                    setErrorMsg(data?.details ? `${data.message}: ${data.details}` : `${data.message}`);
-                    if (data?.codeExpiredOrIncorrect) {
-                        setcodeExpiredOrIncorrect(true);
-                    }
-                }
-            });
-    };
+    usePageTitle("Verify your email");
+    const { from, email } = useLocation().state ?? {};
+    const { markLoggedOut } = useAuth();
+
     return (
-        <>
-            <div>
-                <Navbar />
-            </div>
-            <div className="flex items-center justify-center">
-                <div className="flex flex-col items-center justify-center gap-10 mt-[70px] overflow-y-scroll lg:overflow-y-auto container container-bordershadow w-[100%] md:w-[85%] lg:w-[65%] h-[80vh] py-5 lg:py-3">
-                    <h1 className="text-2xl md:text-3xl font-bold">VERIFY YOUR EMAIL</h1>
-                    <div className="flex flex-col items-center justify-evenly flex-wrap gap-4">
-                        <p className="w-[80%] sm:w-[100%] text-sm text-center">
-                            <i className="font-light" style={{ color: "rgba(255, 255, 255, 0.45)" }}>
-                                Enter the verification code sent to your email
-                            </i>
-                        </p>
-                        <form
-                            onSubmit={handleFormSubmit}
-                            className="flex flex-col items-center justify-evenly flex-wrap gap-4 md:gap-6 w-full">
-                            <input
-                                type="tel"
-                                pattern="\d*"
-                                id="verificationCode"
-                                onInput={() => {
-                                    if (this?.value.length > this?.maxLength)
-                                        this.value = this.value.slice(0, this.maxLength);
-                                }}
-                                placeholder="Enter Verification Code"
-                                maxLength="6"
-                                minLength="6"
-                                className="text-center rounded-3xl h-[50px] w-[85%]"
-                                style={{ color: "black" }}></input>
-                            <div className="w-[80%] min-h-[20px] text-center">
-                                <i className="text-sm font-medium" style={{ color: "rgba(255, 0, 0, 1)" }}>
-                                    {errorMsg}
-                                </i>
-                            </div>
-                            <button type="submit" className="container-bordershadow w-[50%] py-2 text-center">
-                                Submit
-                            </button>
-                            {codeExpiredOrIncorrect ? (
-                                <p className="w-[80%] sm:w-[100%] text-sm">
-                                    <i className="font-light" style={{ color: "rgba(255, 255, 255, 0.45)" }}>
-                                        Please retry with the correct code or{" "}
-                                        <u
-                                            onClick={() => {
-                                                navigate("/signup");
-                                            }}>
-                                            tap here
-                                        </u>{" "}
-                                        to signup again and a get new code.
-                                    </i>
-                                </p>
-                            ) : (
-                                ""
-                            )}
-                        </form>
-                    </div>
-                </div>
-            </div>
-        </>
+        <AuthLayout title="Verify your email">
+            <p className="mt-4 text-xl text-ink-soft">
+                We sent a code to {email ? <strong className="break-words text-ink">{email}</strong> : "your email"}. Enter it
+                here to finish signing up.
+            </p>
+            <VerifyForm from={from} />
+            <h2 className="mt-8 font-bold">Can&apos;t find the email?</h2>
+            <p className="mt-1 text-ink-soft">
+                Look in your spam folder. If the address is wrong, you&apos;ll need to sign up with the correct one. You may also
+                need a different username and phone number, as this signup is still holding yours.
+            </p>
+            {/* The partial signup session would otherwise bounce them off the signup page after a refresh. */}
+            <AuthLink to="/signup" state={{ from }} onClick={markLoggedOut}>
+                Sign up with a different email
+            </AuthLink>
+        </AuthLayout>
     );
 }

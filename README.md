@@ -32,7 +32,7 @@ The Cruise Booking Website is a comprehensive web application designed for users
 ## Installation Instructions
 
 ### Prerequisites
-- Node.js (v14 or later)
+- Node.js (v20.19 or later)
 - npm (v6 or later)
 - MongoDB (or any other database you are using)
 
@@ -67,10 +67,12 @@ The Cruise Booking Website is a comprehensive web application designed for users
     npm run dev
     ```
 
+The development server forwards `/api` requests to `http://localhost:3000`. To use a backend on another address, copy `frontend/.env.example` to `frontend/.env` and set `VITE_BACKEND_BASE_URL`.
+
 ## Usage
 1. Start the backend server as described in the backend setup.
 2. Start the frontend development server as described in the frontend setup.
-3. Open your browser and navigate to `http://localhost:3000` to access the application.
+3. Open your browser and navigate to the address Vite prints (usually `http://localhost:5173`) to access the application.
 
 ## Project Structure
 ```
@@ -93,9 +95,11 @@ Cruise-Booking-Website-main/
 │   │   ├── assets/
 │   │   ├── components/
 │   │   ├── contexts/
+│   │   ├── hooks/
+│   │   ├── lib/
 │   │   ├── pages/
 │   │   ├── routes/
-│   │   └── utilities/
+│   │   └── styles/
 │   ├── index.html
 │   ├── package.json
 │   ├── postcss.config.js

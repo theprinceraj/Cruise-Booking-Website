@@ -1,155 +1,102 @@
-import { useState } from "react";
-import Navbar from "../components/Navbar";
-import { useNavigate } from "react-router-dom";
-import { fetchWithAuth } from "../utilities/fetchWithAuth";
-import '../styles/Fix_Style.css';
-import Dual_Ring from "../../public/Dual_Ring.svg";
-export default function SignUp() {
+import { useLocation, useNavigate } from "react-router-dom";
+import AuthForm from "../components/auth/AuthForm.jsx";
+import AuthLayout from "../components/auth/AuthLayout.jsx";
+import AuthLink from "../components/auth/AuthLink.jsx";
+import GuestOnly from "../components/auth/GuestOnly.jsx";
+import PasswordField from "../components/auth/PasswordField.jsx";
+import { checkEmail, checkPhone, normalizePhone } from "../components/auth/validation.js";
+import TextField from "../components/ui/TextField.jsx";
+import { useForm } from "../hooks/useForm.js";
+import { usePageTitle } from "../hooks/usePageTitle.js";
+import { signUp } from "../lib/api.js";
+
+const EMPTY_FORM = { username: "", email: "", phone: "", password: "" };
+
+const SERVER_ERRORS = {
+    "Username already in use": { username: "Username already in use. Try a different one." },
+    "Email already in use": { email: "Email already in use. Log in instead, or use a different email." },
+    "Phone number already in use": { phone: "Phone number already in use. Log in instead, or use a different number." },
+    "Invalid email format": { email: "This email address isn't valid. Check it for typos." },
+    "Invalid phone number": { phone: "This phone number isn't valid. Check it for missing or extra digits." },
+    // What the server sends when signup itself breaks, with a 404 status.
+    "Internal Error": { form: "Something went wrong and we couldn't finish signing you up. Please try again in a few minutes." },
+};
+
+const describeError = ({ message }) => SERVER_ERRORS[message] ?? { form: message };
+
+const validate = ({ username, email, phone, password }) => ({
+    username: !username.trim() && "Choose a username.",
+    email: checkEmail(email),
+    phone: checkPhone(phone),
+    password: !password && "Choose a password.",
+});
+
+const submit = ({ username, email, phone, password }) =>
+    signUp({ username: username.trim(), email: email.trim(), phone: normalizePhone(phone), password });
+
+function SignupForm({ from }) {
     const navigate = useNavigate();
-    const initialUserValues = {
-        username: "",
-        email: "",
-        phone: "",
-        password: "",
-    };
-
-    const [user, setUser] = useState(initialUserValues);
-
-    const userChangeListener = (e) => {
-        let name = e.target.name;
-        let value = e.target.value;
-        setUser({
-            ...user,
-            [name]: value,
-        });
-    };
-
-    const handleSignup = (e) => {
-        e.preventDefault();
-
-        const showLoadingSVG = document.getElementById("loadingsvg");
-        showLoadingSVG.setAttribute("src", Dual_Ring);
-        showLoadingSVG.style.display="inline";
-
-        const userObject = {
-            username: e.target[0].value,
-            email: e.target[1].value,
-            phone: e.target[2].value,
-            password: e.target[3].value,
-        };
-
-        fetchWithAuth(`/api/user/signup`, {
-            method: "PUT",
-            body: JSON.stringify(userObject),
-            headers: {
-                "Accept": "application/json",
-                "Content-Type": "application/json",
-            },
-        })
-            .then((res) => res.json().then((data) => ({ status: res.status, data })))
-            .then(({ status, data }) => {
-                if (status === 200) {
-                    alert(data.message);
-                    showLoadingSVG.style.display="none";
-                    navigate(`/verify-email/${data.userId}`);
-                } else {
-                    alert(data.message);
-                }
-            });
-    };
-
-    const phoneFieldChangeListener = (e) => {
-        e.preventDefault();
-        let name = e.target.name;
-        if (name == "phone") {
-            let value = e.target.value.replace(/[^\d]/g, "");
-            setUser({
-                ...user,
-                [name]: value,
-            });
-        }
-    };
+    const { fieldProps, formError, isSubmitting, handleSubmit } = useForm({
+        initialValues: EMPTY_FORM,
+        validate,
+        submit,
+        describeError,
+        // Not logged in yet: signing up only opens a partial session, so they still log in after verifying.
+        onSuccess: ({ userId }, { email }) =>
+            navigate(`/verify-email/${userId}`, { state: { from, email: email.trim() } }),
+    });
 
     return (
-        <div className="overflow-y-scroll h-[100vh]">
-            <Navbar />
-            <div className="signupandlogin" >
+        <AuthForm
+            onSubmit={handleSubmit}
+            error={formError}
+            isBusy={isSubmitting}
+            busyLabel="Signing up…"
+            submitLabel="Sign up">
+            <TextField
+                label="Username"
+                autoComplete="nickname"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-required
+                {...fieldProps("username")}
+            />
+            <TextField
+                label="Email"
+                hint="We'll send a code here to verify it."
+                type="email"
+                autoComplete="email"
+                aria-required
+                {...fieldProps("email")}
+            />
+            <TextField
+                label="Phone"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel"
+                aria-required
+                {...fieldProps("phone")}
+            />
+            <PasswordField strength autoComplete="new-password" {...fieldProps("password")} />
+        </AuthForm>
+    );
+}
 
-                <div className="flex items-center justify-center" >
-                    <form
-                        onSubmit={handleSignup}
-                        className=" w-[100%] md:w-[480px] h-[660px] bg-white/10 backdrop-blur-dk rounded-2xl container-bordershadow p-12">
-                        <h3 className="text-3xl font-medium text-center">Signup</h3>
+export default function Signup() {
+    usePageTitle("Sign up");
+    const from = useLocation().state?.from;
 
-                        <label htmlFor="username" className="block mt-8 text-lg font-medium" style={{ color: "white" }}>
-                            Username
-                        </label>
-                        <input
-                            type="text"
-                            id="username"
-                            name="username"
-                            placeholder="Enter Username"
-                            value={user.username}
-                            onChange={userChangeListener}
-                            className="w-full h-12 mt-2 bg-white/10 rounded-md px-3 placeholder-gray-300 focus:outline-none"
-                            style={{ backgroundColor: "lightcyan", color: "black" }}
-                            required
-                        />
-                        <label htmlFor="email" className="block mt-8  text-lg font-medium" style={{ color: "white" }}>
-                            Email
-                        </label>
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="Enter Email"
-                            value={user.email}
-                            onChange={userChangeListener}
-                            className="w-full h-12 mt-2 bg-white/10 rounded-md px-3 placeholder-gray-300 focus:outline-none"
-                            style={{ backgroundColor: "lightcyan", color: "black" }}
-                            required
-                        />
-                        <label htmlFor="phone" className="block mt-8  text-lg font-medium" style={{ color: "white" }}>
-                            Phone
-                        </label>
-                        <input
-                            type="text"
-                            id="phone"
-                            name="phone"
-                            placeholder="Enter Phone"
-                            value={user.phone}
-                            onChange={phoneFieldChangeListener}
-                            className="w-full h-12 mt-2 bg-white/10 rounded-md px-3 placeholder-gray-300 focus:outline-none"
-                            style={{ backgroundColor: "lightcyan", color: "black" }}
-                            required
-                        />
-
-                        <label htmlFor="password" className="block mt-8  text-lg font-medium" style={{ color: "white" }}>
-                            Password
-                        </label>
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            style={{ backgroundColor: "lightcyan", color: "black" }}
-                            placeholder="Enter Password"
-                            value={user.password}
-                            onChange={userChangeListener}
-                            className="w-full h-12 mt-2 bg-white/10 rounded-md px-3 placeholder-gray-300 focus:outline-none"
-                            required
-                        />
-
-                        <button
-                            type="submit"
-                            className="flex justify-center align-center container-bordershadow w-full mt-6 py-3 rounded-md font-semibold hover:bg-gray-200"
-                            style={{ color: "white" }}>
-                            Submit 
-                            <img id="loadingsvg" style={{display:"none"}}  alt="" width={25} height={25}/>
-                        </button>
-                    </form>
-                </div>
-            </div>
-
-        </div>
+    return (
+        <GuestOnly>
+            <AuthLayout title="Sign up">
+                <SignupForm from={from} />
+                <p className="mt-6">
+                    Already have an account?{" "}
+                    <AuthLink to="/login" state={{ from }}>
+                        Log in
+                    </AuthLink>
+                </p>
+            </AuthLayout>
+        </GuestOnly>
     );
 }

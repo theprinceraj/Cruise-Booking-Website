@@ -1,0 +1,87 @@
+/* react-calendar in the site palette. The library's own stylesheet is not loaded. */
+.react-calendar button {
+    @apply rounded-2xl;
+}
+
+.react-calendar__navigation {
+    @apply mb-2 flex items-center px-1;
+}
+
+.react-calendar__navigation button {
+    @apply min-h-12 min-w-12 font-semibold transition duration-200 ease-spring;
+}
+
+.react-calendar__navigation button:enabled:active {
+    @apply scale-95;
+}
+
+.react-calendar__navigation__label {
+    @apply text-xl;
+}
+
+.react-calendar__navigation__arrow:enabled {
+    @apply shadow-field ring-1 ring-inset ring-mist-line;
+}
+
+.react-calendar__navigation__arrow:disabled {
+    @apply text-mist-line;
+}
+
+.react-calendar__navigation button:enabled:hover {
+    @apply bg-mist;
+}
+
+.react-calendar__month-view__weekdays {
+    @apply text-center text-base font-medium text-ink-soft;
+}
+
+.react-calendar__month-view__weekdays__weekday {
+    @apply py-2;
+}
+
+.react-calendar__month-view__weekdays abbr {
+    @apply no-underline;
+}
+
+/* `isolate` keeps the chosen-day marker behind the number but in front of the page. */
+.react-calendar__tile {
+    @apply relative isolate min-h-12 text-center font-semibold transition duration-200 ease-spring;
+}
+
+.react-calendar__year-view .react-calendar__tile {
+    @apply min-h-16;
+}
+
+.react-calendar__tile:enabled:hover {
+    @apply bg-mist;
+}
+
+.react-calendar__tile:enabled:active {
+    @apply scale-95;
+}
+
+.react-calendar__tile:disabled {
+    @apply font-normal text-mist-strong;
+}
+
+/* Today gets a bar under the number, so it never looks like the chosen day. */
+.react-calendar__month-view .react-calendar__tile--now::after {
+    content: "";
+    @apply absolute inset-x-1/3 bottom-1.5 h-[3px] rounded-full bg-current;
+}
+
+/* The maroon behind the chosen day is drawn by DateField, so it can slide from day to day. */
+.react-calendar__month-view .react-calendar__tile--active,
+.react-calendar__month-view .react-calendar__tile--active:enabled:hover {
+    @apply bg-transparent text-white;
+}
+
+.react-calendar__year-view .react-calendar__tile--hasActive,
+.react-calendar__year-view .react-calendar__tile--hasActive:enabled:hover {
+    @apply bg-maroon text-white shadow-button;
+}
+
+/* Neighbouring days touch, so the ring has to rise above them. */
+.react-calendar__tile:focus-visible {
+    @apply z-[1] outline-offset-0;
+}
