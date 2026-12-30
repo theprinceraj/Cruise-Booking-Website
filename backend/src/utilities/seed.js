@@ -16,7 +16,7 @@ const generateFakeUser = async () => {
     const salt = await bcrypt.genSalt(10);
     const password = await bcrypt.hash(faker.internet.password(), salt);
     return {
-        username: faker.internet.userName().toLowerCase(),
+        username: faker.internet.username().toLowerCase(),
         email: validator.normalizeEmail(faker.internet.email()),
         phone: faker.phone.number(),
         password: password,

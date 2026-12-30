@@ -5,15 +5,15 @@
     "main": "index.js",
     "dependencies": {
         "bcryptjs": "^2.4.3",
-        "cookie-parser": "^1.4.6",
-        "cors": "^2.8.5",
-        "express": "^4.19.2",
-        "jsonwebtoken": "^9.0.2",
-        "mongoose": "^8.4.5",
-        "node-cron": "^3.0.3",
-        "nodemailer": "^6.9.14",
-        "qrcode": "^1.5.3",
-        "validator": "^13.12.0"
+        "cookie-parser": "^1.4.7",
+        "cors": "^2.8.6",
+        "express": "^4.22.3",
+        "jsonwebtoken": "^9.0.3",
+        "mongoose": "^9.14.2",
+        "node-cron": "^4.7.0",
+        "nodemailer": "^11.4.1",
+        "qrcode": "^1.5.4",
+        "validator": "^13.15.35"
     },
     "type": "module",
     "scripts": {
@@ -26,7 +26,7 @@
     "author": "theprinceraj",
     "license": "ISC",
     "devDependencies": {
-        "@faker-js/faker": "^8.4.1",
-        "dotenv": "^16.4.5"
+        "@faker-js/faker": "^10.6.0",
+        "dotenv": "^16.6.1"
     }
 }
