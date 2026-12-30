@@ -64,7 +64,8 @@ export default function App() {
     return (
         <>
             <div className="main-overlay"></div>
-            <RouterProvider router={router} />
+            {/* Keep navigation in the same render as auth state changes, so logout does not trip PrivateRoute */}
+            <RouterProvider router={router} useTransitions={false} />
         </>
     );
 }
